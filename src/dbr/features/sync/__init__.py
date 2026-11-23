@@ -109,6 +109,26 @@ class SyncReport:
         }
 
 
+# 1 bundle の同期で、ログに出す警告の最大行数。超えた分は件数だけ出す
+# （ログを読む人が原因の型をつかめれば足り、数千行の同じ警告でログを埋めないため）
+WARN_LOG_LIMIT = 30
+
+
+def warning_log_lines(
+    bundle: str, warnings: Sequence[str], limit: int = WARN_LOG_LIMIT
+) -> list[str]:
+    """取り込みの警告（失敗したファイル名と例外の種類など）を、ログに出す行にする.
+
+    なぜ要るか（2026-11-24）: 同期のログは件数だけで、失敗したファイル名は戻り値の
+    warnings にしか無かった。周期の同期を見る人には「失敗 18」だけが 41 日続き、
+    原因（引用符なしの「: 」で YAML が読めない）が見えなかった。
+    """
+    lines = [f"sync {bundle}:   {w}" for w in warnings[:limit]]
+    if len(warnings) > limit:
+        lines.append(f"sync {bundle}:   …ほか {len(warnings) - limit} 件")
+    return lines
+
+
 def prune(dsn: str, bundle: str, root: Path) -> int:
     """DB にあって正本に無い document を削除して件数を返す.
 
@@ -238,5 +258,7 @@ def run_sync(
             f"ctx {rep.embedded_ctx} / 要約の再構築 {rep.rebuilt_reason or 'なし'} / "
             f"{rep.seconds:.1f}s"
         )
+        for line in warning_log_lines(bundle, rep.warnings):
+            log(line)
         reports.append(rep)
     return SyncReport(bundles=reports, seconds=time.perf_counter() - started)

@@ -7,11 +7,40 @@ import pytest
 from dbr.features.ingest.handler import BUNDLES
 from dbr.features.sync import (
     BUNDLES_ORDER,
+    WARN_LOG_LIMIT,
     BundleSyncReport,
     SyncReport,
     bundle_roots,
     run_sync,
+    warning_log_lines,
 )
+
+
+def test_warning_log_lines_names_each_failed_file() -> None:
+    """失敗したファイル名と理由が、1 件 1 行でログに出る（件数だけにしない）."""
+    warns = [
+        "WARN: a.md フロントマター不正 (ScannerError)",
+        "WARN: b.md type 無し",
+    ]
+    assert warning_log_lines("memory", warns) == [
+        "sync memory:   WARN: a.md フロントマター不正 (ScannerError)",
+        "sync memory:   WARN: b.md type 無し",
+    ]
+
+
+def test_warning_log_lines_is_empty_without_warnings() -> None:
+    assert warning_log_lines("dev", []) == []
+
+
+def test_warning_log_lines_caps_lines_and_counts_the_rest() -> None:
+    """上限ちょうどは全部出し、上限を 1 件超えたら残りを件数 1 行にまとめる."""
+    at_limit = [f"WARN: {i}.md x" for i in range(WARN_LOG_LIMIT)]
+    assert len(warning_log_lines("dev", at_limit)) == WARN_LOG_LIMIT
+    over = [f"WARN: {i}.md x" for i in range(WARN_LOG_LIMIT + 1)]
+    lines = warning_log_lines("dev", over)
+    assert len(lines) == WARN_LOG_LIMIT + 1
+    assert lines[-1] == "sync dev:   …ほか 1 件"
+    assert lines[0] == "sync dev:   WARN: 0.md x"
 
 
 @pytest.fixture(autouse=True)
