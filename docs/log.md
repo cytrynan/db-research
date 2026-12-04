@@ -10,6 +10,9 @@
 * **Creation**: [プロダクト要求定義書](product-requirements.md) — 初版作成・ユーザー承認済み (claude/claude-sonnet-5)
 -->
 
+## 2026-12-04
+* **Update**: [技術仕様書](architecture.md) — 「全文検索の方式」に分かち書きの入力上限（49,149 バイト・書き換え後 65,535 バイト）と、超えた文を段落→行→文字の境界で分けてから分かち書きする扱いを追記 (kuroko/claude-opus-5-5)
+
 ## 2026-10-13
 * **Update**: [決定台帳](decisions.md) — D-21（DB の自動復旧: docker restart/unpause/start・手動停止は触らない・10 分に 1 回）を追加 (kuroko/claude-fable-5-1)
 * **Update**: [機能設計書](functional-design.md)・[アーキテクチャ設計書](architecture.md) — Serve 節と「状態の置き場」に自動復旧（recovery.py）の動作・成功判定・無効化を追記 (kuroko/claude-fable-5-1)
