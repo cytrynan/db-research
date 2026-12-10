@@ -453,6 +453,76 @@ def serve(
 
 
 @app.command()
+def ensure(
+    port: PortOpt = None,
+    quiet: Annotated[
+        bool,
+        typer.Option(
+            "--quiet", help="既に動いている時は何も出さない（定期実行のログ用）"
+        ),
+    ] = False,
+) -> None:
+    """常駐が居なければ起こし、応答するまで待つ（ログオン時・定期実行のタスクから呼ぶ・D-22）.
+
+    exit 0 = 居る（元から居た／今起こした）。exit 1 = 待ち切れなかった（理由は ~/.dbr/serve.log）。
+    タスクに `dbr serve` を直接置かないのは、serve が「既に居る」と exit 1 を返すのと、
+    タスクが直接起こした常駐は出力が serve.log でなくタスク側のログへ流れるため。
+    起こす経路は ask / MCP と同じ `ensure_daemon`（切り離して起動・出力は serve.log）。
+    「起こしました」と出すのは、この実行が起こした子がまだ動いている時だけ。最初の確認に応答が
+    無く、待った後に別の常駐（元から居た・同時に別の呼び出しが起こした）が応答した時は、
+    別の 1 行を出す（どちらも exit 0）。
+    """
+    from dbr.features.serve.client import ensure_daemon, health, spawn_daemon
+
+    p = _port_or_exit(port)
+    found = health(p)
+    started = False
+    children: list[Any] = []
+
+    def spawn(port_: int) -> Any:
+        # ensure_daemon が実際に子を起こしたかを後で読むために、起こした子を控える
+        child = spawn_daemon(port_)
+        children.append(child)
+        return child
+
+    if found is None:
+        if not ensure_daemon(p, spawn=spawn):
+            typer.echo(
+                f"{p} 番で常駐を起こせませんでした。~/.dbr/serve.log を確認してください",
+                err=True,
+            )
+            raise typer.Exit(code=1)
+        started = True
+        # 待ちの中の確認は「/health が ok」までしか見ない。応答したのが dbr の常駐かを、
+        # 元から居た時と同じ判定に通す（待っている間に別のサービスがポートを取った型。
+        # 2026-12-10 の評価係の指摘）
+        found = health(p)
+    if found is None or not isinstance(found.get("pid"), int):
+        # /health に ok と答えるが dbr の常駐ではない（dbr は必ず pid を返す）＝別のサービスが
+        # 同じポートを使っている。「居る」と黙って exit 0 にすると、常駐が居ないことに誰も気づけない
+        # （2026-12-10 の受入検証の指摘）。起こした直後に応答が消えた時もここで exit 1 にする
+        typer.echo(
+            f"{p} 番で dbr の常駐の応答を確認できません（/health に pid がありません）。"
+            "ポートを使っているプロセスと ~/.dbr/serve.log を確認してください",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+    if started and children and children[0].poll() is None:
+        # この実行が起こした子がまだ動いている＝応答しているのはこの実行が起こした常駐。
+        # 起こした時は --quiet でも 1 行残す（定期実行のログを「起きた事」だけにする）
+        typer.echo(f"{p} 番で常駐を起こしました")
+    elif started:
+        # 子を起こしていない（待ちの最初の確認で応答した）か、子がポート使用中で終わった。
+        # 元から居た常駐の応答が遅れただけの回を「起こしました」と記録しない
+        # （2026-12-10 09:31 の定期実行で実際に起きた。pid は前後で同じだった）
+        typer.echo(
+            f"{p} 番は最初の確認に応答せず、待った後に応答しました（この実行が起こした常駐ではありません）"
+        )
+    elif not quiet:
+        typer.echo(f"{p} 番で動いています")
+
+
+@app.command()
 def sync(
     bundle: Annotated[
         list[str] | None,

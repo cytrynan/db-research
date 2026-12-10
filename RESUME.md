@@ -1,4 +1,4 @@
-# RESUME — 次のセッションが最初に読むファイル（2026-10-13 更新）
+# RESUME — 次のセッションが最初に読むファイル（2026-12-10 更新）
 
 > 目的: 会話の文脈が切れても、ここと `docs/decisions.md`・`.steering/*/tasklist.md` だけで再開できるようにする。
 
@@ -22,18 +22,20 @@
 - **実データ DB `dbr`**（Docker `dbr_pg`・127.0.0.1:5432）: 7 bundle・276 文書・2,918 断片・埋め込み plain/ctx 5,836・fact 565・summary 3,201（2026-10-06・受入検証の回収後）。正本の `.md` 件数と全 bundle で一致（16/59/77/15/4/23/82・private.md 0）。experiments の 6 ファイルは正本側の YAML を直して取り込み済み
 - **訂正済みの誤記**: v6 で「INDEX と work.md の日付不整合」と書いたのは timestamptz の UTC 表示の誤読。実データの「発見」は原本を grep してから書く。
 
+- **改善 `20261210-serve-keepalive`（T2・D-22）**: 効果の実測（`docs/effect-review-20261210.md`）で、実利用 40 回中 13 回が失敗・うち 7 回が常駐の起動待ちの超過、同期の記録は期間の 76% が空白と分かった。`START_TIMEOUT` を 300 秒にし、`dbr ensure` と Windows のタスク `kuroko-dbr-serve-keepalive`（ログオン時＋10 分ごと・優先度 4）を足した。再登録は `pwsh -File scripts\register-serve-task.ps1`、故障注入は `scripts\tests\fault-inject-keepalive.ps1 -Mode up|stop|kill`、測り直しは `bench/effect-review/` の 3 本。**残り**: 起動が 2〜3 分かかる原因／`serve.log` の `start pid=` 行が進捗表示に上書きされて消える／Docker Desktop が再起動後に上がらない時は常駐が居ても検索できない（タスクの対象外）／memory の文書と言い換えの検索の質／ask 経路と INDEX.md 経路の対照実験（K 判断）
+
 ## 次にやること（推奨順）
 1. ~~K の作業: MCP の登録~~ → **2026-10-06 登録済み**（`claude mcp add --scope user dbr -- uv run --project C:/Users/meer0/dev/db-research dbr mcp`・Status Connected）。新しい Claude Code セッションから `dbr` の `ask` / `count` / `sync` / `health` が呼べる。くろこの日常の参照（`~/.claude/CLAUDE.md` §2 の INDEX.md 経由）をこの入口に切り替えるかは K 判断＝規範の変更
 2. **質問セットの拡張（K 判断）**: 20 問はすべて references 向け。**使い始めて「推定で探した質問」（`kind_fallback: true`）と外れた質問を held-out として溜め**、dev / memory / stock / tax 向けの find・overview を各 5 問ほど足す。語彙（LEXICON）の手直しはその後
 3. **R3 の判断（K）**: 温まった状態では count 0.5 秒だが、同期直後の最初の数回が 2 秒台（原因未特定。候補: 常駐プロセスの CPU 競合・autovacuum・ファイルキャッシュ）。基準を「温まった状態で」に直すか、原因を潰す単位を切るか
-4. ④ の LLM 層の再採点（K 次第）／`valid_to` の自動推定（誤閉じ率を測ってから）／Windows タスクスケジューラでの常駐自動起動（要るなら）
+4. ④ の LLM 層の再採点（K 次第）／`valid_to` の自動推定（誤閉じ率を測ってから）／~~Windows タスクスケジューラでの常駐自動起動~~ → **2026-12-10 導入済み（D-22）**
 
 ## 再開の手順
 ```bash
 # PC 再起動後は Docker Desktop が落ちている（docker ps が npipe エラー）→ 先に Docker Desktop を起動。起動直後に落ちる時は docker-desktop-recover スキル
 docker compose up -d --wait && uv run dbr migrate          # 再実行は 0 件
 bash scripts/gate.sh                                        # ruff → mypy → pytest（db 含む・80%）。K は pwsh -File scripts/gate.ps1
-uv run dbr ask "未確認の記録は何件？"                        # 常駐が居なければ自動で起こす（約 25 秒）→ 以後 1 秒前後
+uv run dbr ask "未確認の記録は何件？"                        # 常駐はタスク kuroko-dbr-serve-keepalive が保つ（D-22）。居なければ自動で起こす（混んでいる時は 2〜3 分・上限 300 秒）
 uv run dbr sync                                             # 正本の変更を反映（常駐が居ればそちらで実行。無変更なら数秒）
 ```
 `private.md` は絶対に取り込まない（走査除外＋トリガー）。常駐を止めるのは `uv run dbr serve --stop`。

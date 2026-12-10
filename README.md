@@ -22,7 +22,7 @@ docker compose up -d --wait     # PostgreSQL 16 + pgvector を 127.0.0.1:5432 �
 uv run dbr migrate              # migrations/ を番号順に適用（再実行は 0 件）
 uv run dbr sync                 # 7 bundle（references/dev/memory/stock/tax/scout/experiments）の変更・新規・削除を反映（取り込み→埋め込み→fact→summary・冪等）
 uv run dbr ask "Codex の起動で PATH の罠は何だった？"   # 型を推定して答える。語彙に当たらなければ探し物として検索（推定と明示・D-17）
-                                # 初回は常駐（dbr serve・127.0.0.1:47821）を自動で起こす（約 25 秒）。以後は 1 秒前後で返る（D-18）
+                                # 常駐（dbr serve・127.0.0.1:47821）が居なければ自動で起こす（約 25 秒。混んでいる時は 2〜3 分・上限 300 秒）。以後は 1 秒前後で返る（D-18・D-22）
 uv run dbr serve --stop         # 常駐を止める。--no-daemon か DBR_NO_DAEMON=1 で単発計算（従来どおり・モデル読み込み込みで 20 秒前後）
 uv run dbr mcp                  # エージェントの入口（stdio MCP: ask / count / sync / health。常駐へ中継）
 ```
@@ -69,6 +69,17 @@ uv run pytest                   # ユニット / uv run pytest -m db で統合�
 
 - 常駐は起動直後と 30 分ごとに `sync` を走らせる（`dbr serve --sync-interval 0` で無効）。状態は `curl http://127.0.0.1:47821/health`（`db_unreachable` が true なら DB に届いていない）、運用ログは `~/.dbr/serve.log`（件数と時刻だけ）
 - **利用ログ** `~/.dbr/usage.jsonl`（1 要求 1 行: 呼び出し元・質問文・型・上位ヒット・応答時間・結果。D-20）。集計は `uv run dbr usage --days 7`（呼び出し元×結果・フォールバック率・p50/p90・0 件だった質問・エラー）。同期が 2 回続けて DB に届かない（または ask が接続段で失敗する）と `~/.dbr/DB-UNREACHABLE.flag` が立ち、Claude Code のセッション開始時に警告が出る（常駐が `docker restart/start` で**自動復旧**を試みる＝D-21。手で `docker stop` した時は触らないので `docker start dbr_pg` を手で。同期が成功するとフラグは自動で消える。自動復旧を止めるなら `dbr serve --no-auto-recover`）
+
+### 常駐を保つタスク
+
+Windows のタスク `kuroko-dbr-serve-keepalive` は、ログオン時と 10 分ごとに常駐（`dbr serve`）が居なければ起こし、居れば何もしない。
+
+- 登録（1 回だけ・管理者権限は不要）: `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\register-serve-task.ps1`（停止は `Disable-ScheduledTask -TaskName kuroko-dbr-serve-keepalive`）
+- 登録内容の検証: 登録コマンドに `-VerifyOnly` を付ける
+- 手動確認: `uv run dbr ensure`（居れば「47821 番で動いています」）
+- 故障注入（常駐を実際に止める、`up`・`stop`・`kill` の 3 型）: `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\tests\fault-inject-keepalive.ps1 -Mode stop`
+- ログ: タスク側は `~/.claude/logs/hidden/kuroko-dbr-serve-keepalive.log`（実行のたびに `run-hidden:` の行が 1 行残る。`ensure` の出力は、起こした時・応答が遅れて待った時・失敗した時だけ）、常駐側は `~/.dbr/serve.log`
+- 経緯と数値は `docs/effect-review-20261210.md`、決定は `docs/decisions.md` の D-22
 
 ### ディレクトリとドキュメント
 

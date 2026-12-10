@@ -2,7 +2,7 @@
 
 - `health()`: 0.3 秒で応答が無ければ「居ない」とみなす
 - `ensure_daemon()`: 居なければ `python -m dbr.cli serve` を切り離して起こし、health が
-  ok になるまで待つ（モデル読み込み込みで既定 90 秒）
+  ok になるまで待つ（モデル読み込み込みで既定 300 秒＝START_TIMEOUT）
 - `ask_remote()`: /ask に投げて `answer()` と同じ dict を返す。サーバー側の AskError は
   同じ code の AskError として投げ直す
 """
@@ -33,7 +33,12 @@ from dbr.features.serve import (
 # serve.log に ConnectionAbortedError）。/health の処理自体は数 ms なので 2 秒で十分
 HEALTH_TIMEOUT = 2.0
 ASK_TIMEOUT = 300.0  # overview の LLM は 1 回答 37〜198 秒（v9）
-START_TIMEOUT = 90.0
+# 起こした常駐が応答するまで待つ上限。90 秒だと、他のセッションが多数動いている時の起動
+# （import とモデル読み込みが CPU を取り合う）を待ち切れず、最初の呼び出しが毎回失敗していた
+# （2026-12-10 実測: start 行から最初の /health 応答まで 204 秒。利用ログの MCP 45 回中 9 回が
+# 92〜95 秒待って daemon_unavailable）。300 秒は実測の約 1.5 倍。待ちが長くなる害は、
+# `dbr ensure` を定期実行して「居ない時間」自体を減らす側で抑える（D-22）
+START_TIMEOUT = 300.0
 EXIT_MODEL_UNAVAILABLE = (
     5  # cli.serve が EmbedderUnavailable で返す exit code（cli.py と揃える）
 )
@@ -174,7 +179,7 @@ def ensure_daemon(
 
     起こした子が終わったら、待ってよい理由は **exit 6（ポート使用中＝別のセッションが同時に
     起こした常駐が bind 済みで、まだモデルを読んでいる）** だけ。それ以外の終了（exit 5 モデル
-    未取得・DSN 未設定・ループバック違反 等）は 90 秒待たずにすぐ False を返す
+    未取得・DSN 未設定・ループバック違反 等）は上限まで待たずにすぐ False を返す
     （2 巡目の観察 4 と追加レビューの観察 A: 許可リストにして想定外の失敗は早く落とす）。
     """
     if probe(port) is not None:

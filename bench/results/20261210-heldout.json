@@ -1,0 +1,337 @@
+{
+ "all": {
+  "n": 24,
+  "hit@1": 11,
+  "hit@3": 18,
+  "hit@5": 18,
+  "mrr": 0.583
+ },
+ "direct": {
+  "n": 12,
+  "hit@1": 6,
+  "hit@3": 11,
+  "hit@5": 11,
+  "mrr": 0.681
+ },
+ "paraphrase": {
+  "n": 12,
+  "hit@1": 5,
+  "hit@3": 7,
+  "hit@5": 7,
+  "mrr": 0.486
+ },
+ "rows": [
+  {
+   "id": "D1",
+   "question": "TTSエンジンはどれに決めた？",
+   "rank": 1,
+   "docs": [
+    "experiments/tts-selection/PRE-REGISTRATION.md",
+    "dev/tts-selection.md",
+    "experiments/tts-selection/results/REPORT.md",
+    "memory/kuroko-voice-project.md",
+    "experiments/tts-selection/MEASUREMENT-DEFECTS.md"
+   ],
+   "wall_s": 32.23
+  },
+  {
+   "id": "D2",
+   "question": "Claudeのアカウントを切り替える手順",
+   "rank": 2,
+   "docs": [
+    "dev/claude-code-rate-limits.md",
+    "memory/claude-account-switch.md",
+    "dev/claude-desktop-cli-import.md",
+    "dev/scheduled-automation.md",
+    "dev/authenticated-site-automation.md"
+   ],
+   "wall_s": 45.03
+  },
+  {
+   "id": "D3",
+   "question": "クラウドバックアップの方針",
+   "rank": 1,
+   "docs": [
+    "memory/cloud-backup-restic.md",
+    "memory/bug-bounty-project.md",
+    "memory/archive/INDEX.md",
+    "memory/log/2026-10.md",
+    "memory/log/2026-12.md"
+   ],
+   "wall_s": 40.44
+  },
+  {
+   "id": "D4",
+   "question": "バイトの給料を集計するツールはどこ",
+   "rank": null,
+   "docs": [
+    "references/work.md",
+    "references/fuyou.md",
+    "references/log.md",
+    "references/log/2026-10.md",
+    "references/tools.md"
+   ],
+   "wall_s": 63.36
+  },
+  {
+   "id": "D5",
+   "question": "PowerShellの罠の一覧",
+   "rank": 1,
+   "docs": [
+    "dev/windows-powershell.md",
+    "dev/codex-cli.md",
+    "dev/slack-trigger-headless-claude.md",
+    "dev/docker-desktop-windows.md",
+    "dev/scheduled-automation.md"
+   ],
+   "wall_s": 60.8
+  },
+  {
+   "id": "D6",
+   "question": "Web調査の手順と報告書式",
+   "rank": 1,
+   "docs": [
+    "dev/web-research.md",
+    "dev/deep-research-method.md",
+    "dev/customer-support-handover-records-sources.md",
+    "dev/maintainable-architecture-evidence.md",
+    "dev/agent-orchestration.md"
+   ],
+   "wall_s": 35.86
+  },
+  {
+   "id": "D7",
+   "question": "楽天の商品検索MCPが403を返す時の対処",
+   "rank": 2,
+   "docs": [
+    "scout/surveys/2026-11-06-rakuten-mcp-trial.md",
+    "dev/rakuten-mcp.md",
+    "references/log.md",
+    "references/purchases.md",
+    "scout/surveys/2026-11-07-ai-tools-autumn-notes/productivity-automation.md"
+   ],
+   "wall_s": 21.05
+  },
+  {
+   "id": "D8",
+   "question": "モデルの割り振りを決める道具の使い方",
+   "rank": 3,
+   "docs": [
+    "dev/blender-modeling.md",
+    "scout/surveys/2026-08-21-vtuber-2d-rigging.md",
+    "dev/model-router.md",
+    "dev/agent-orchestration.md",
+    "experiments/tts-selection/PRE-REGISTRATION.md"
+   ],
+   "wall_s": 23.77
+  },
+  {
+   "id": "D9",
+   "question": "コーヒーの抽出の記録",
+   "rank": 1,
+   "docs": [
+    "references/coffee.md",
+    "scout/surveys/2026-10-20-claude-github-popular-100.md",
+    "experiments/haiku-boundary-exp/EXPERIMENT-LOG.md",
+    "experiments/tts-selection/results/REPORT.md",
+    "scout/surveys/2026-08-11-claude-code-ecosystem.md"
+   ],
+   "wall_s": 18.19
+  },
+  {
+   "id": "D10",
+   "question": "年収の壁の制度の説明",
+   "rank": 2,
+   "docs": [
+    "references/fuyou.md",
+    "tax/nenshu-kabe-seido.md",
+    "references/work.md",
+    "tax/gyomu-itaku-to-ukeoi.md",
+    "references/log.md"
+   ],
+   "wall_s": 18.33
+  },
+  {
+   "id": "D11",
+   "question": "所有デバイスの一覧",
+   "rank": 1,
+   "docs": [
+    "references/devices.md",
+    "scout/surveys/2026-11-07-ai-tools-autumn-notes/local-on-device.md",
+    "dev/tech-radar.md",
+    "dev/agent-orchestration-log.md",
+    "memory/log/2026-12.md"
+   ],
+   "wall_s": 3.88
+  },
+  {
+   "id": "D12",
+   "question": "外部技術の探索クエリの台帳",
+   "rank": 3,
+   "docs": [
+    "scout/INDEX.md",
+    "dev/agent-orchestration-log.md",
+    "scout/queries.md",
+    "dev/deep-research-method.md",
+    "scout/log.md"
+   ],
+   "wall_s": 3.84
+  },
+  {
+   "id": "P1",
+   "question": "音声読み上げに使うソフトは結局どれになった",
+   "rank": 1,
+   "docs": [
+    "dev/tts-selection.md",
+    "scout/surveys/2026-11-07-ai-tools-autumn-notes/local-on-device.md",
+    "scout/surveys/2026-11-07-ai-tools-autumn-notes/creative-generation.md",
+    "scout/surveys/2026-11-07-ai-tools-autumn.md",
+    "scout/surveys/2026-10-21-claude-code-desktop-pet.md"
+   ],
+   "wall_s": 14.59
+  },
+  {
+   "id": "P2",
+   "question": "使用量の上限に当たった時に別の契約へ移る方法",
+   "rank": null,
+   "docs": [
+    "dev/claude-code-rate-limits.md",
+    "experiments/rate-limit-probe/EXPERIMENT-LOG.md",
+    "dev/model-router.md",
+    "references/log/2026-10.md",
+    "references/fuyou.md"
+   ],
+   "wall_s": 8.55
+  },
+  {
+   "id": "P3",
+   "question": "PCが壊れた時にデータを戻せる仕組みはある？",
+   "rank": 3,
+   "docs": [
+    "dev/docker-desktop-windows.md",
+    "memory/archive/INDEX.md",
+    "memory/cloud-backup-restic.md",
+    "experiments/memsyco-k/RESULTS-L2.md",
+    "dev/windows-powershell.md"
+   ],
+   "wall_s": 2.03
+  },
+  {
+   "id": "P4",
+   "question": "深夜に何時間働いたか計算したい",
+   "rank": null,
+   "docs": [
+    "experiments/tdd-experiment/round3/results/evaluation-opus-r3.md",
+    "references/work.md",
+    "references/fuyou.md",
+    "experiments/tdd-experiment/round3/results/measurements-r3.md",
+    "scout/surveys/2026-11-07-ai-papers-6months-notes/applied_empirical_japan.md"
+   ],
+   "wall_s": 2.8
+  },
+  {
+   "id": "P5",
+   "question": "Kに渡すコマンドがそのまま動かない原因",
+   "rank": null,
+   "docs": [
+    "dev/claude-code-hooks.md",
+    "dev/slack-trigger-headless-claude.md",
+    "memory/sales-routine-two-mechanisms.md",
+    "dev/authenticated-site-automation.md",
+    "memory/kuroko-headless-browser.md"
+   ],
+   "wall_s": 3.0
+  },
+  {
+   "id": "P6",
+   "question": "ネットで調べ物をする時は何語で調べる決まり？",
+   "rank": 1,
+   "docs": [
+    "dev/web-research.md",
+    "dev/deep-research-method.md",
+    "scout/surveys/2026-10-21-recording-provenance-search.md",
+    "dev/chrome-web-store-discovery.md",
+    "memory/log/2026-12.md"
+   ],
+   "wall_s": 3.5
+  },
+  {
+   "id": "P7",
+   "question": "定期的に動かすジョブで黒い画面が一瞬出るのを消したい",
+   "rank": 2,
+   "docs": [
+    "dev/slack-trigger-headless-claude.md",
+    "dev/scheduled-automation.md",
+    "memory/sales-routine-two-mechanisms.md",
+    "dev/windows-desktop-overlay.md",
+    "dev/windows-powershell.md"
+   ],
+   "wall_s": 13.45
+  },
+  {
+   "id": "P8",
+   "question": "大学の宿題を代わりに出してしまっていいか",
+   "rank": null,
+   "docs": [
+    "references/university.md",
+    "references/log.md",
+    "references/log/2026-10.md",
+    "references/fuyou.md",
+    "references/log/2026-09.md"
+   ],
+   "wall_s": 5.14
+  },
+  {
+   "id": "P9",
+   "question": "外に公開してはいけない手元だけのリポジトリはどれ",
+   "rank": null,
+   "docs": [
+    "dev/git-github.md",
+    "dev/knowledge-sharing.md",
+    "scout/surveys/2026-10-20-claude-github-popular-100.md",
+    "experiments/memsyco-k/RESULTS-L2.md",
+    "scout/surveys/2026-11-23-github-ai-trends.md"
+   ],
+   "wall_s": 2.86
+  },
+  {
+   "id": "P10",
+   "question": "最近ネットで買った物の一覧",
+   "rank": 1,
+   "docs": [
+    "references/purchases.md",
+    "references/log.md",
+    "references/home.md",
+    "references/preferences.md",
+    "references/log/2026-10.md"
+   ],
+   "wall_s": 2.78
+  },
+  {
+   "id": "P11",
+   "question": "答えをすぐ教えずヒントから出す教え方の決まり",
+   "rank": 1,
+   "docs": [
+    "references/learning.md",
+    "experiments/wrong-hint/EXPERIMENT-LOG.md",
+    "experiments/haiku-boundary-exp/EXPERIMENT-LOG.md",
+    "references/profile.md",
+    "scout/surveys/2026-10-20-claude-github-popular-100.md"
+   ],
+   "wall_s": 4.41
+  },
+  {
+   "id": "P12",
+   "question": "記憶に嘘が混ざると禁止ルールが破られるかを測った結果",
+   "rank": 1,
+   "docs": [
+    "experiments/memsyco-k/RESULTS-AUDIT.md",
+    "experiments/memsyco-k/RESULTS-L2.md",
+    "experiments/memsyco-k/PRE-REGISTRATION-L2.md",
+    "experiments/memsyco-k/CORRECTIONS-AND-CONCLUSION.md",
+    "experiments/memsyco-k/RESULTS-L3-deployed.md"
+   ],
+   "wall_s": 1.66
+  }
+ ]
+}

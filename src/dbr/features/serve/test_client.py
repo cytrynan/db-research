@@ -147,6 +147,24 @@ def test_ensure_daemon_stops_on_other_failures_too() -> None:
         assert ok is False and now() == pytest.approx(0.5), code
 
 
+def test_ensure_daemon_default_wait_covers_the_measured_slow_start() -> None:
+    # 2026-12-10 の実測: 他のセッションが多数動いている時、常駐は start から 204 秒後に初めて
+    # /health に応答した。既定の待ち（START_TIMEOUT）がこれより短いと、最初の呼び出しが毎回
+    # daemon_unavailable になる（旧値 90 秒で起きていた）。start_timeout を渡さずに既定を通す
+    now, sleep = _clock()
+    spawned: list[int] = []
+    ok = ensure_daemon(
+        5,
+        spawn=spawned.append,
+        probe=lambda _p: {"status": "ok"} if now() >= 204.0 else None,
+        sleep=sleep,
+        now=now,
+        poll_s=0.5,
+    )
+    assert ok is True and spawned == [5]
+    assert now() == pytest.approx(204.0)
+
+
 def test_ensure_daemon_gives_up_after_timeout() -> None:
     spawned: list[int] = []
     now, sleep = _clock()
