@@ -19,11 +19,11 @@ brief: [brief.md](brief.md)
 ## フェーズ2: 実機の故障注入と記録
 
 - [x] 実機 3 型: 正常停止（R3）・強制終了（R4）・居る時（R5）。結果を振り返りに記録 (#72)
-- [~] 測定の記録: `docs/effect-review-20261210.md` と `bench/effect-review/` の 3 本（R7）。README・decisions D-22・RESUME・docs/log.md (#73)
+- [x] 測定の記録: `docs/effect-review-20261210.md` と `bench/effect-review/` の 3 本（R7）。README・decisions D-22・RESUME・docs/log.md (#73)
 
 ## フェーズ3: 検証と締め
 
-- [ ] R1〜R8 の自己判定表 → 別コンテキストのレビュー兼受入検証（Codex）→ 回収 → `gate-commit` → push → 振り返り → issue クローズ (#74)
+- [x] R1〜R8 の自己判定表 → 別コンテキストのレビュー兼受入検証（Codex）→ 回収 → `gate-commit` → push → 振り返り → issue クローズ (#74)
 
 ---
 
@@ -46,7 +46,7 @@ brief: [brief.md](brief.md)
 
 - 1 回目（08:33〜08:45）: 309 passed・1 failed（`tests/integration/test_sync.py` の 1 本・DB への接続が 5 秒で切れた。同時に常駐の同期が走っていた）。
 - 2 回目（09:09:48〜09:21:15・指摘の回収の後）: GATE OK・319 passed・カバレッジ 92.34%。
-- 3 回目: 評価係の指摘を回収した後、`gate-commit.sh` が commit の前に実行する（結果は commit の成否で分かる）。
+- 3 回目（10:07:09〜10:22:58・評価係の指摘の回収の後・`gate-commit.sh`）: GATE OK・322 passed・カバレッジ 92.39% → commit `e45f2b6`・origin/main へ push 済み。
 
 ### 計画と実績の差
 
